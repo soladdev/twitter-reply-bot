@@ -63,7 +63,7 @@ export const replyToTweet = async (tweetId: string, access_token: string, access
     if (response.status == 201) {
       return response.data;
     }
-    else null
+    else return null;
   } catch (error) {
     console.log(error);
     return null;
