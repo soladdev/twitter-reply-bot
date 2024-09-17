@@ -51,5 +51,10 @@
     "mongoose": "^8.5.1",
     "oauth-1.0a": "^2.2.6",
     "request": "^2.88.2"
+  },
+  "eslintConfig": {
+    "rules": {
+      "no-var": 0
+    }
   }
 }

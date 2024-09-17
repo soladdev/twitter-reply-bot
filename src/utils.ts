@@ -4,6 +4,7 @@ import OAuth from "oauth-1.0a";
 import Tweet from "./model/Tweet";
 import { textList } from "./constants";
 
+// eslint-disable-next-line @typescript-eslint/no-unused-expressions
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const oauth = new OAuth({
   consumer: { key: process.env.CONSUMER_API_KEY as string, secret: process.env.CONSUMER_API_KEY_SECRET as string },
