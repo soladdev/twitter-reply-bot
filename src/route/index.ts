@@ -8,6 +8,7 @@ import { CronJob } from "cron";
 import { rate } from "../constants";
 import { searchAndReply } from "../utils";
 
+/* eslint-disable @typescript-eslint/no-explicit-any */
 const router = Router();
 let monitorTweet: any;
 

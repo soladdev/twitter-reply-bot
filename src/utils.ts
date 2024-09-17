@@ -2,8 +2,9 @@ import axios from "axios";
 import { createHmac } from "crypto";
 import OAuth from "oauth-1.0a";
 import Tweet from "./model/Tweet";
-import { textList, userlist } from "./constants";
+import { textList } from "./constants";
 
+/* eslint-disable @typescript-eslint/no-explicit-any */
 const oauth = new OAuth({
   consumer: { key: process.env.CONSUMER_API_KEY as string, secret: process.env.CONSUMER_API_KEY_SECRET as string },
   signature_method: "HMAC-SHA1",

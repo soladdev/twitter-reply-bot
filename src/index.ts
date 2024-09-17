@@ -1,20 +1,9 @@
-import http from "http";
-import { CronJob } from "cron";
 import bodyParser from "body-parser";
 import cors from "cors";
 import express from "express";
 import { PORT } from "./config/config";
 import { connectDb  } from "./config";
 import routes from "./route";
-
-// export const server = http.createServer((req, res) => {
-//   res.writeHead(200, { "Content-Type": "application/json" });
-//   res.end(
-//     JSON.stringify({
-//       data: "It Works!",
-//     }),
-//   );
-// });
 
 await connectDb();
 const app = express();
