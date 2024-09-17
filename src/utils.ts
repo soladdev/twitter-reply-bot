@@ -1,0 +1,92 @@
+import axios from "axios";
+import { createHmac } from "crypto";
+import OAuth from "oauth-1.0a";
+import Tweet from "./model/Tweet";
+import { textList, userlist } from "./constants";
+
+const oauth = new OAuth({
+  consumer: { key: process.env.CONSUMER_API_KEY as string, secret: process.env.CONSUMER_API_KEY_SECRET as string },
+  signature_method: "HMAC-SHA1",
+  hash_function(base_string, key) {
+    return createHmac("sha1", key).update(base_string).digest("base64");
+  },
+});
+
+export const getTweets = async (username: string, keyword: string) => {
+  try {
+    const query = keyword ? `${keyword} from:${username}` : `from:${username}`;
+    const response = await axios.get(
+      "https://api.twitter.com/2/tweets/search/recent",
+      {
+        headers: {
+          Authorization: `Bearer ${process.env.BEARER_TOKEN}`,
+        },
+        params: {
+          // query: { conversation_id: 1813452079077421478 },
+          // query: `${keyword[4]}, from:${username}`,
+          query,
+          max_results: 10
+        },
+      }
+    );
+    if (response.status == 200) {
+      return response.data;
+    }
+    else return null;
+  } catch (error) {
+    console.error("Error fetching tweets:", error);
+    return null;
+  }
+};
+
+export const replyToTweet = async (tweetId: string, access_token: string, access_token_secret: string): Promise<any> => {
+  try {
+    const request_data = {
+      url: "https://api.twitter.com/2/tweets",
+      method: "POST"
+    };
+    const response = await axios({
+      url: request_data.url,
+      method: request_data.method,
+      data: {
+        text: textList[0], "reply": {
+          "in_reply_to_tweet_id": tweetId
+        }
+      },
+      headers: {
+        "Content-Type": "application/json",
+        ...oauth.toHeader(oauth.authorize(request_data, { key: access_token, secret: access_token_secret })),
+      },
+    });
+    if (response.status == 201) {
+      return response.data;
+    }
+    else null
+  } catch (error) {
+    console.log(error);
+    return null;
+  }
+}
+
+export const searchAndReply = async (access_token: string, access_token_secret: string, selected_users: string[], keyword: string) => {
+  try {
+    console.log(1)
+    selected_users.forEach((async (user) => {
+      const tweets = await getTweets(user, keyword);
+      if (tweets && tweets.meta.result_count > 0) {
+        tweets.data.forEach(async (tweet: any) => {
+          const tweetData = await Tweet.findOne({ reply_id: tweet.id });
+          if (tweetData) return;
+          const reply = await replyToTweet(tweet.id, access_token, access_token_secret);
+          if (reply) {
+            const newTweet = new Tweet();
+            newTweet.reply_id = tweet.id;
+            await newTweet.save();
+          }
+        });
+      }
+    }))
+  } catch (error) {
+    console.log(error);
+  }
+}

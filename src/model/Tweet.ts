@@ -1,0 +1,10 @@
+import mongoose from "mongoose";
+
+const TweetSchema = new mongoose.Schema({
+	reply_id: { type: String, required: true },
+	actived_at: { type: Date, required: true, default: Date.now() },
+});
+
+const Tweet = mongoose.model("Tweet", TweetSchema);
+
+export default Tweet;
