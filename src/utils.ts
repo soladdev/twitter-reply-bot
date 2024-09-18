@@ -2,7 +2,6 @@ import axios from "axios";
 import { createHmac } from "crypto";
 import OAuth from "oauth-1.0a";
 import Tweet from "./model/Tweet";
-import { textList } from "./constants";
 
 // eslint-disable-next-line @typescript-eslint/no-unused-expressions
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -41,7 +40,7 @@ export const getTweets = async (username: string, keyword: string) => {
   }
 };
 
-export const replyToTweet = async (tweetId: string, access_token: string, access_token_secret: string): Promise<any> => {
+export const replyToTweet = async (tweetId: string, access_token: string, access_token_secret: string, content: string): Promise<any> => {
   try {
     const request_data = {
       url: "https://api.twitter.com/2/tweets",
@@ -51,7 +50,8 @@ export const replyToTweet = async (tweetId: string, access_token: string, access
       url: request_data.url,
       method: request_data.method,
       data: {
-        text: textList[0], "reply": {
+        text: content, 
+        "reply": {
           "in_reply_to_tweet_id": tweetId
         }
       },
@@ -70,7 +70,7 @@ export const replyToTweet = async (tweetId: string, access_token: string, access
   }
 }
 
-export const searchAndReply = async (access_token: string, access_token_secret: string, selected_users: string[], keyword: string) => {
+export const searchAndReply = async (access_token: string, access_token_secret: string, selected_users: string[], keyword: string, content: string) => {
   try {
     console.log(1)
     selected_users.forEach((async (user) => {
@@ -79,7 +79,7 @@ export const searchAndReply = async (access_token: string, access_token_secret: 
         tweets.data.forEach(async (tweet: any) => {
           const tweetData = await Tweet.findOne({ reply_id: tweet.id });
           if (tweetData) return;
-          const reply = await replyToTweet(tweet.id, access_token, access_token_secret);
+          const reply = await replyToTweet(tweet.id, access_token, access_token_secret, content);
           if (reply) {
             const newTweet = new Tweet();
             newTweet.reply_id = tweet.id;
