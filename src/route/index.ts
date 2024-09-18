@@ -27,7 +27,7 @@ router.post("/v1/auth/twitter/reverse", (req: Request, res: Response) => {
         function (err: any, r: any, body: any) {
             if (err) {
                 console.log("twitter app access denied", err);
-                return res.send(500, { message: err.message });
+                return res.status(500).json({ message: err.message });
             }
 
             try {
@@ -51,15 +51,15 @@ router.post("/v1/auth/twitter", async (req: Request, res: Response) => {
             oauth: {
                 consumer_key: process.env.CONSUMER_API_KEY,
                 consumer_secret: process.env.CONSUMER_API_KEY_SECRET,
-                token: req.query.oauth_token,
-                verifier: req.query.oauth_verifier,
+                token: req.query.oauth_token as string,
+                verifier: req.query.oauth_verifier as string,
             },
             // form: { oauth_verifier: req.query.oauth_verifier },
         },
         async function (err: any, r: any, body: any) {
             if (err) {
                 console.log("oauth verify err", err);
-                return res.send(500, { message: err.message });
+                return res.status(500).json({ message: err.message });
             }
 
             const bodyString =
@@ -112,7 +112,7 @@ router.get("/add-users", async (req: Request, res: Response) => {
                 if (user) res.status(500).json({ error: "duplicate user" });
                 else {
                     const newData = new SearchUsers();
-                    newData.username = username;
+                    newData.username = username as string;
                     newData.save()
                         .then(newUser => res.json(newUser))
                         .catch(err => res.status(500).json(err))
