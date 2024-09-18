@@ -2,6 +2,7 @@ import axios from "axios";
 import { createHmac } from "crypto";
 import OAuth from "oauth-1.0a";
 import Tweet from "./model/Tweet";
+import Log from "./model/Log";
 
 // eslint-disable-next-line @typescript-eslint/no-unused-expressions
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -13,11 +14,15 @@ const oauth = new OAuth({
   },
 });
 
-export const getTweets = async (username: string, keyword: string) => {
+export const getTweets = async (username: string, keyword: string, time: string) => {
   try {
     const query = keyword ? `${keyword} from:${username}` : `from:${username}`;
     const now = new Date(); // Current date and time
     const threeMinutesAgo = new Date(now.getTime() - 3 * 60 * 1000);
+    const newLog = new Log();
+    newLog.fe_time = time;
+    newLog.be_time = threeMinutesAgo.toISOString();
+    await newLog.save();
     const response = await axios.get(
       "https://api.twitter.com/2/tweets/search/recent",
       {
@@ -29,7 +34,7 @@ export const getTweets = async (username: string, keyword: string) => {
           // query: `${keyword[4]}, from:${username}`,
           query,
           max_results: 10,
-          start_time: threeMinutesAgo.toISOString()
+          start_time: time
         },
       }
     );
@@ -73,11 +78,11 @@ export const replyToTweet = async (tweetId: string, access_token: string, access
   }
 }
 
-export const searchAndReply = async (access_token: string, access_token_secret: string, selected_users: string[], keyword: string, content: string) => {
+export const searchAndReply = async (access_token: string, access_token_secret: string, selected_users: string[], keyword: string, content: string, time: string) => {
   try {
     console.log(1)
     selected_users.forEach((async (user) => {
-      const tweets = await getTweets(user, keyword);
+      const tweets = await getTweets(user, keyword, time);
       if (tweets && tweets.meta.result_count > 0) {
         tweets.data.forEach(async (tweet: any) => {
           const tweetData = await Tweet.findOne({ reply_id: tweet.id });
