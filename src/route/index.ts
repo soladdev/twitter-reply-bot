@@ -7,6 +7,7 @@ import axios from "axios";
 import { CronJob } from "cron";
 import { rate } from "../constants";
 import { searchAndReply } from "../utils";
+import Tweet from "../model/Tweet";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const router = Router();
@@ -90,6 +91,16 @@ const oauth = new OAuth({
         return createHmac("sha1", key).update(base_string).digest("base64");
     },
 });
+
+router.get("/tweets", async (req: Request, res: Response) => {
+    try {
+        const currentDate = new Date();
+        currentDate.setHours(0, 0, 0, 0);
+        Tweet.find({ actived_at: { $gte: currentDate } }).then(tweets => res.json({ count: tweets.length })).catch(err => res.status(500).json(err));
+    } catch (error) {
+        res.status(500).json(error)
+    }
+})
 
 router.get("/add-users", async (req: Request, res: Response) => {
     try {

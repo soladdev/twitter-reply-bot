@@ -16,6 +16,8 @@ const oauth = new OAuth({
 export const getTweets = async (username: string, keyword: string) => {
   try {
     const query = keyword ? `${keyword} from:${username}` : `from:${username}`;
+    const now = new Date(); // Current date and time
+    const threeMinutesAgo = new Date(now.getTime() - 3 * 60 * 1000);
     const response = await axios.get(
       "https://api.twitter.com/2/tweets/search/recent",
       {
@@ -26,7 +28,8 @@ export const getTweets = async (username: string, keyword: string) => {
           // query: { conversation_id: 1813452079077421478 },
           // query: `${keyword[4]}, from:${username}`,
           query,
-          max_results: 10
+          max_results: 10,
+          start_time: threeMinutesAgo.toISOString()
         },
       }
     );
@@ -50,7 +53,7 @@ export const replyToTweet = async (tweetId: string, access_token: string, access
       url: request_data.url,
       method: request_data.method,
       data: {
-        text: content, 
+        text: content,
         "reply": {
           "in_reply_to_tweet_id": tweetId
         }
