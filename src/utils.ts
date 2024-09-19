@@ -16,7 +16,7 @@ const oauth = new OAuth({
 
 export const getTweets = async (username: string, keyword: string, time: number) => {
   try {
-    const query = "-is:retweet -is:reply " + keyword ? `${keyword} from:${username}` : `from:${username}`;
+    const query = "is:reply is:retweet" + keyword ? `${keyword} from:${username}` : `from:${username}`;
     const now = new Date(); // Current date and time
     const threeMinutesAgo = new Date(now.getTime() - 3 * 60 * 1000);
     const newLog = new Log();
@@ -78,17 +78,18 @@ export const replyToTweet = async (tweetId: string, access_token: string, access
   }
 }
 
-export const searchAndReply = async (access_token: string, access_token_secret: string, selected_users: string[], keyword: string, content: string, time: number) => {
+export const searchAndReply = async (user_id: string, access_token: string, access_token_secret: string, selected_users: string[], keyword: string, content: string, time: number) => {
   try {
     selected_users.forEach((async (user) => {
       const tweets = await getTweets(user, keyword, time);
       if (tweets && tweets.meta.result_count > 0) {
         tweets.data.forEach(async (tweet: any) => {
-          const tweetData = await Tweet.findOne({ reply_id: tweet.id });
+          const tweetData = await Tweet.findOne({ reply_id: tweet.id, reply_user_id: user_id });
           if (tweetData) return;
           const reply = await replyToTweet(tweet.id, access_token, access_token_secret, content);
           if (reply) {
             const newTweet = new Tweet();
+            newTweet.reply_user_id = user_id;
             newTweet.reply_id = tweet.id;
             await newTweet.save();
           }

@@ -84,7 +84,8 @@ router.post("/v1/auth/twitter", async (req: Request, res: Response) => {
 
 router.get("/search-users", async (req: Request, res: Response) => {
     try {
-        const users = await SearchUsers.find();
+        const { user_id } = req.query;
+        const users = await SearchUsers.find({ enter_id: user_id });
         res.json(users);
     } catch (error) {
         res.status(500).json(error);
@@ -111,7 +112,7 @@ router.get("/tweets", async (req: Request, res: Response) => {
 
 router.get("/add-users", async (req: Request, res: Response) => {
     try {
-        const { username } = req.query;
+        const { user_id, username } = req.query;
         console.log("🚀 ~ router.get ~ username:", username)
         const request_data = {
             url: `https://api.x.com/2/users/by/username/${username}`,
@@ -130,6 +131,7 @@ router.get("/add-users", async (req: Request, res: Response) => {
                 if (user) res.status(500).json({ error: "duplicate user" });
                 else {
                     const newData = new SearchUsers();
+                    newData.enter_id = user_id as string;
                     newData.username = username as string;
                     newData.save()
                         .then(newUser => res.json(newUser))
@@ -145,12 +147,12 @@ router.get("/add-users", async (req: Request, res: Response) => {
 
 router.post("/start", async (req: Request, res: Response) => {
     try {
-        const { access_token, access_token_secret, selected_users, keyword, content, time } = req.body;
+        const { user_id, access_token, access_token_secret, selected_users, keyword, content, time } = req.body;
         const beTime = new Date();
         const feTime = new Date(time);
         const differenceTime = beTime.getTime() - feTime.getTime();
         monitorTweet = new CronJob(`*/${rate} * * * *`, async () => {
-            await searchAndReply(access_token, access_token_secret, selected_users, keyword, content, differenceTime)
+            await searchAndReply(user_id, access_token, access_token_secret, selected_users, keyword, content, differenceTime)
         });
         monitorTweet.start();
         res.json("success");
