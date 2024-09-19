@@ -20,7 +20,7 @@ export const getTweets = async (username: string, keyword: string, time: number)
     const now = new Date(); // Current date and time
     const threeMinutesAgo = new Date(now.getTime() - 3 * 60 * 1000 - time);
     const newLog = new Log();
-    newLog.fe_time = time / 1000 / 3600;
+    newLog.fe_time = (time / 1000 / 3600);
     newLog.be_time = threeMinutesAgo.toISOString();
     await newLog.save();
     const response = await axios.get(
