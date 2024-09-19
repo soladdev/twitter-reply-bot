@@ -16,7 +16,7 @@ const oauth = new OAuth({
 
 export const getTweets = async (username: string, keyword: string, time: number) => {
   try {
-    const query = keyword ? `${keyword} from:${username}` : `from:${username}`;
+    const query = "-is:retweet -is:reply " + keyword ? `${keyword} from:${username}` : `from:${username}`;
     const now = new Date(); // Current date and time
     const threeMinutesAgo = new Date(now.getTime() - 3 * 60 * 1000);
     const newLog = new Log();

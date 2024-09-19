@@ -8,6 +8,7 @@ import { CronJob } from "cron";
 import { rate } from "../constants";
 import { searchAndReply } from "../utils";
 import Tweet from "../model/Tweet";
+import User from "../model/User";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const router = Router();
@@ -66,11 +67,17 @@ router.post("/v1/auth/twitter", async (req: Request, res: Response) => {
             const bodyString =
                 '{ "' + body.replace(/&/g, '", "').replace(/=/g, '": "') + '"}';
             const parsedBody = JSON.parse(bodyString);
-            res.json({
-                user_id: parsedBody.user_id,
-                access_token: parsedBody.oauth_token,
-                access_token_secret: parsedBody.oauth_token_secret,
-            })
+            const newUser = new User();
+            newUser.user_id = parsedBody.user_id;
+            newUser.access_token = parsedBody.oauth_token;
+            newUser.access_token_secret = parsedBody.oauth_token_secret;
+            newUser.save()
+                .then(user => res.json({
+                    user_id: user.user_id,
+                    access_token: user.access_token,
+                    access_token_secret: user.access_token_secret,
+                })).catch(err => res.status(500).json(err))
+
         }
     );
 });
@@ -143,7 +150,8 @@ router.post("/start", async (req: Request, res: Response) => {
         const feTime = new Date(time);
         const differenceTime = beTime.getTime() - feTime.getTime();
         monitorTweet = new CronJob(`*/${rate} * * * *`, async () => {
-            await searchAndReply(access_token, access_token_secret, selected_users, keyword, content, differenceTime) });
+            await searchAndReply(access_token, access_token_secret, selected_users, keyword, content, differenceTime)
+        });
         monitorTweet.start();
         res.json("success");
     } catch (error) {
