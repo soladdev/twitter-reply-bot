@@ -18,10 +18,10 @@ export const getTweets = async (username: string, keyword: string, time: number)
   try {
     const query = keyword ? `${keyword} from:${username}` : `from:${username}`;
     const now = new Date(); // Current date and time
-    const threeMinutesAgo = new Date(now.getTime() - 3 * 60 * 1000 - time);
+    const threeMinutesAgo = new Date(now.getTime() - 3 * 60 * 1000);
     const newLog = new Log();
     newLog.fe_time = (time / 1000 / 3600);
-    newLog.be_time = threeMinutesAgo.toISOString();
+    newLog.be_time = threeMinutesAgo;
     await newLog.save();
     const response = await axios.get(
       "https://api.twitter.com/2/tweets/search/recent",
