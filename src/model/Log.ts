@@ -1,7 +1,7 @@
 import mongoose from "mongoose";
 
 const LogSchema = new mongoose.Schema({
-	fe_time: { type: String, required: true },
+	fe_time: { type: number, required: true },
 	be_time: { type: String, required: true },
 });
 

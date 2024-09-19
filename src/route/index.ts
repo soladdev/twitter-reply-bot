@@ -141,7 +141,7 @@ router.post("/start", async (req: Request, res: Response) => {
         const { access_token, access_token_secret, selected_users, keyword, content, time } = req.body;
         const beTime = new Date();
         const feTime = new Date(time);
-        const differenceTime = beTime - feTime;
+        const differenceTime = beTime.getTime() - feTime.getTime();
         monitorTweet = new CronJob(`*/${rate} * * * *`, async () => {
             await searchAndReply(access_token, access_token_secret, selected_users, keyword, content, differenceTime) });
         monitorTweet.start();
