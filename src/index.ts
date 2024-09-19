@@ -1,7 +1,7 @@
 import bodyParser from "body-parser";
 import cors from "cors";
 import express from "express";
-import { PORT, SECRET_KEY } from "./config/config";
+import { PORT } from "./config/config";
 import { connectDb  } from "./config";
 import routes from "./route";
 
