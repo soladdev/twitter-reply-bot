@@ -14,13 +14,13 @@ const oauth = new OAuth({
   },
 });
 
-export const getTweets = async (username: string, keyword: string, time: string) => {
+export const getTweets = async (username: string, keyword: string, time: number) => {
   try {
     const query = keyword ? `${keyword} from:${username}` : `from:${username}`;
     const now = new Date(); // Current date and time
-    const threeMinutesAgo = new Date(now.getTime() - 3 * 60 * 1000);
+    const threeMinutesAgo = new Date(now.getTime() - 3 * 60 * 1000 - time);
     const newLog = new Log();
-    newLog.fe_time = time;
+    newLog.fe_time = time / 1000 / 3600;
     newLog.be_time = threeMinutesAgo.toISOString();
     await newLog.save();
     const response = await axios.get(
@@ -34,7 +34,7 @@ export const getTweets = async (username: string, keyword: string, time: string)
           // query: `${keyword[4]}, from:${username}`,
           query,
           max_results: 10,
-          start_time: time
+          start_time: threeMinutesAgo
         },
       }
     );
@@ -78,9 +78,8 @@ export const replyToTweet = async (tweetId: string, access_token: string, access
   }
 }
 
-export const searchAndReply = async (access_token: string, access_token_secret: string, selected_users: string[], keyword: string, content: string, time: string) => {
+export const searchAndReply = async (access_token: string, access_token_secret: string, selected_users: string[], keyword: string, content: string, time: number) => {
   try {
-    console.log(1)
     selected_users.forEach((async (user) => {
       const tweets = await getTweets(user, keyword, time);
       if (tweets && tweets.meta.result_count > 0) {

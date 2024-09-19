@@ -139,8 +139,11 @@ router.get("/add-users", async (req: Request, res: Response) => {
 router.post("/start", async (req: Request, res: Response) => {
     try {
         const { access_token, access_token_secret, selected_users, keyword, content, time } = req.body;
-        console.log(req.body)
-        monitorTweet = new CronJob(`*/${rate} * * * *`, async () => { await searchAndReply(access_token, access_token_secret, selected_users, keyword, content, time) });
+        const beTime = new Date();
+        const feTime = new Date(time);
+        const differenceTime = beTime - feTime;
+        monitorTweet = new CronJob(`*/${rate} * * * *`, async () => {
+            await searchAndReply(access_token, access_token_secret, selected_users, keyword, content, differenceTime) });
         monitorTweet.start();
         res.json("success");
     } catch (error) {
