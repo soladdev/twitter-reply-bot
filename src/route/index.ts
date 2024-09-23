@@ -6,7 +6,7 @@ import { createHmac } from "crypto";
 import axios from "axios";
 import { CronJob } from "cron";
 import { rate } from "../constants";
-import { searchAndReply } from "../utils";
+import { answerWithOpenAI, searchAndReply } from "../utils";
 import Tweet from "../model/Tweet";
 import User from "../model/User";
 
@@ -148,11 +148,12 @@ router.get("/add-users", async (req: Request, res: Response) => {
 router.post("/start", async (req: Request, res: Response) => {
     try {
         const { user_id, access_token, access_token_secret, selected_users, keyword, content, time } = req.body;
+        const reply = answerWithOpenAI("gpt-4o", content);
         const beTime = new Date();
         const feTime = new Date(time);
         const differenceTime = beTime.getTime() - feTime.getTime();
         monitorTweet = new CronJob(`*/${rate} * * * *`, async () => {
-            await searchAndReply(user_id, access_token, access_token_secret, selected_users, keyword, content, differenceTime)
+            await searchAndReply(user_id, access_token, access_token_secret, selected_users, keyword, reply, differenceTime)
         });
         monitorTweet.start();
         res.json("success");

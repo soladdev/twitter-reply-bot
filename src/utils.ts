@@ -100,3 +100,47 @@ export const searchAndReply = async (user_id: string, access_token: string, acce
     console.log(error);
   }
 }
+
+export const answerWithOpenAI = async (model: string, content: string): Promise<string | null> => {
+  const options = {
+    method: 'POST',
+    url: 'https://cheapest-gpt-4-turbo-gpt-4-vision-chatgpt-openai-ai-api.p.rapidapi.com/v1/chat/completions',
+    headers: {
+      'x-rapidapi-key': process.env.RAPID_API_KEY,
+      'x-rapidapi-host': 'cheapest-gpt-4-turbo-gpt-4-vision-chatgpt-openai-ai-api.p.rapidapi.com',
+      'Content-Type': 'application/json'
+    },
+    data: {
+      messages: [
+        {
+          role: 'user',
+          content: content
+        }
+      ],
+      model: model,
+      max_tokens: 100,
+      temperature: 0.9
+    }
+  };
+  
+  try {
+    const response = await axios.request(options);
+    console.log(response.data.choices[0].message.content);
+    return response.data.choices[0].message.content;
+  } catch (error) {
+    console.error(error);
+    return null;
+  }
+  // try {
+  //   const completion = await openai.chat.completions.create({
+  //     messages: [{ role: "user", content: content }],
+  //     model: model,
+  //   });
+  
+  //   console.log(completion.choices[0]);
+  //   return completion.choices[0]!.message?.content;
+  // } catch (error) {
+  //   console.log(error);
+  //   return null;
+  // }
+}
