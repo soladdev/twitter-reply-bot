@@ -148,7 +148,11 @@ router.get("/add-users", async (req: Request, res: Response) => {
 router.post("/start", async (req: Request, res: Response) => {
     try {
         const { user_id, access_token, access_token_secret, selected_users, keyword, content, time } = req.body;
-        const reply = answerWithOpenAI("gpt-4o", content);
+        const reply = await answerWithOpenAI("gpt-4o", content);
+        if(!reply) {
+            res.status(500).json("open ai service error");
+            return;
+        }
         const beTime = new Date();
         const feTime = new Date(time);
         const differenceTime = beTime.getTime() - feTime.getTime();
