@@ -1,6 +1,7 @@
 import axios from "axios";
 import { createHmac } from "crypto";
 import OAuth from "oauth-1.0a";
+import OpenAI from "openai";
 import Tweet from "./model/Tweet";
 import Log from "./model/Log";
 
@@ -12,6 +13,9 @@ const oauth = new OAuth({
   hash_function(base_string, key) {
     return createHmac("sha1", key).update(base_string).digest("base64");
   },
+});
+const openai = new OpenAI({
+  apiKey: process.env.OPENAI_KEY, // This is the default and can be omitted
 });
 
 export const getTweets = async (username: string, keyword: string, time: number) => {
@@ -78,7 +82,7 @@ export const replyToTweet = async (tweetId: string, access_token: string, access
   }
 }
 
-export const searchAndReply = async (user_id: string, access_token: string, access_token_secret: string, selected_users: string[], keyword: string, content: string, time: number) => {
+export const searchAndReply = async (user_id: string, access_token: string, access_token_secret: string, selected_users: string[], keyword: string, time: number) => {
   try {
     selected_users.forEach((async (user) => {
       const tweets = await getTweets(user, keyword, time);
@@ -86,6 +90,8 @@ export const searchAndReply = async (user_id: string, access_token: string, acce
         tweets.data.forEach(async (tweet: any) => {
           const tweetData = await Tweet.findOne({ reply_id: tweet.id, reply_user_id: user_id });
           if (tweetData) return;
+          const content = await answerWithOpenAI("gpt-4o-mini", tweet.text);
+          if(!content) throw new Error();
           const reply = await replyToTweet(tweet.id, access_token, access_token_secret, content);
           if (reply) {
             const newTweet = new Tweet();
@@ -102,45 +108,45 @@ export const searchAndReply = async (user_id: string, access_token: string, acce
 }
 
 export const answerWithOpenAI = async (model: string, content: string): Promise<string | null> => {
-  const options = {
-    method: 'POST',
-    url: 'https://cheapest-gpt-4-turbo-gpt-4-vision-chatgpt-openai-ai-api.p.rapidapi.com/v1/chat/completions',
-    headers: {
-      'x-rapidapi-key': process.env.RAPID_API_KEY,
-      'x-rapidapi-host': 'cheapest-gpt-4-turbo-gpt-4-vision-chatgpt-openai-ai-api.p.rapidapi.com',
-      'Content-Type': 'application/json'
-    },
-    data: {
-      messages: [
-        {
-          role: 'user',
-          content: content
-        }
-      ],
-      model: model,
-      max_tokens: 100,
-      temperature: 0.9
-    }
-  };
-  
-  try {
-    const response = await axios.request(options);
-    console.log(response.data.choices[0].message.content);
-    return response.data.choices[0].message.content;
-  } catch (error) {
-    console.error(error);
-    return null;
-  }
-  // try {
-  //   const completion = await openai.chat.completions.create({
-  //     messages: [{ role: "user", content: content }],
+  // const options = {
+  //   method: 'POST',
+  //   url: 'https://cheapest-gpt-4-turbo-gpt-4-vision-chatgpt-openai-ai-api.p.rapidapi.com/v1/chat/completions',
+  //   headers: {
+  //     'x-rapidapi-key': process.env.RAPID_API_KEY,
+  //     'x-rapidapi-host': 'cheapest-gpt-4-turbo-gpt-4-vision-chatgpt-openai-ai-api.p.rapidapi.com',
+  //     'Content-Type': 'application/json'
+  //   },
+  //   data: {
+  //     messages: [
+  //       {
+  //         role: 'user',
+  //         content: content
+  //       }
+  //     ],
   //     model: model,
-  //   });
+  //     max_tokens: 100,
+  //     temperature: 0.9
+  //   }
+  // };
   
-  //   console.log(completion.choices[0]);
-  //   return completion.choices[0]!.message?.content;
+  // try {
+  //   const response = await axios.request(options);
+  //   console.log(response.data.choices[0].message.content);
+  //   return response.data.choices[0].message.content;
   // } catch (error) {
-  //   console.log(error);
+  //   console.error(error);
   //   return null;
   // }
+  try {
+    const completion = await openai.chat.completions.create({
+      messages: [{ role: "user", content: content }],
+      model: model,
+    });
+  
+    console.log(completion.choices[0]);
+    return completion.choices[0]!.message?.content;
+  } catch (error) {
+    console.log(error);
+    return null;
+  }
 }

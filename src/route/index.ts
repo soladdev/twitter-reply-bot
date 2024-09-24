@@ -6,9 +6,10 @@ import { createHmac } from "crypto";
 import axios from "axios";
 import { CronJob } from "cron";
 import { rate } from "../constants";
-import { answerWithOpenAI, searchAndReply } from "../utils";
+import { searchAndReply } from "../utils";
 import Tweet from "../model/Tweet";
 import User from "../model/User";
+import Monitor from "../model/Monitor";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const router = Router();
@@ -147,20 +148,29 @@ router.get("/add-users", async (req: Request, res: Response) => {
 
 router.post("/start", async (req: Request, res: Response) => {
     try {
-        const { user_id, access_token, access_token_secret, selected_users, keyword, content, time } = req.body;
-        const reply = await answerWithOpenAI("gpt-4o", content);
-        if(!reply) {
-            res.status(500).json("open ai service error");
-            return;
-        }
+        const { user_id, access_token, access_token_secret, selected_users, keyword, time } = req.body;
         const beTime = new Date();
         const feTime = new Date(time);
         const differenceTime = beTime.getTime() - feTime.getTime();
         monitorTweet = new CronJob(`*/${rate} * * * *`, async () => {
-            await searchAndReply(user_id, access_token, access_token_secret, selected_users, keyword, reply, differenceTime)
+            await searchAndReply(user_id, access_token, access_token_secret, selected_users, keyword, differenceTime)
         });
         monitorTweet.start();
-        res.json("success");
+        Monitor.findOne({ user_id }).then(monitor => {
+            if (monitor) {
+                if (monitor.isRun == false) {
+                    monitor.isRun = true;
+                    monitor.save().then(() => res.json("Server is started!")).catch(err => res.status(500).json(err))
+                }
+            }
+            else {
+                const newMonitor = new Monitor();
+                newMonitor.user_id = user_id;
+                newMonitor.isRun = true;
+                newMonitor.save().then(() => res.json("success"))
+                    .catch(err => res.status(500).json(err))
+            }
+        })
     } catch (error) {
         res.status(500).json(error)
     }
