@@ -139,7 +139,7 @@ export const answerWithOpenAI = async (model: string, content: string): Promise<
   // }
   try {
     const completion = await openai.chat.completions.create({
-      messages: [{ role: "user", content: content }],
+      messages: [{ role: "user", content: content + "\nRespond in less than 250 characters." }],
       model: model,
     });
   
