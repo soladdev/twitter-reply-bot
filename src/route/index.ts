@@ -156,21 +156,22 @@ router.post("/start", async (req: Request, res: Response) => {
             await searchAndReply(user_id, access_token, access_token_secret, selected_users, keyword, differenceTime)
         });
         monitorTweet.start();
-        Monitor.findOne({ user_id }).then(monitor => {
-            if (monitor) {
-                if (monitor.isRun == false) {
-                    monitor.isRun = true;
-                    monitor.save().then(() => res.json("Server is started!")).catch(err => res.status(500).json(err))
-                }
-            }
-            else {
-                const newMonitor = new Monitor();
-                newMonitor.user_id = user_id;
-                newMonitor.isRun = true;
-                newMonitor.save().then(() => res.json("success"))
-                    .catch(err => res.status(500).json(err))
-            }
-        })
+        res.json("Server is started!")
+        // Monitor.findOne({ user_id }).then(monitor => {
+        //     if (monitor) {
+        //         if (monitor.isRun == false) {
+        //             monitor.isRun = true;
+        //             monitor.save().then(() => res.json("Server is started!")).catch(err => res.status(500).json(err))
+        //         }
+        //     }
+        //     else {
+        //         const newMonitor = new Monitor();
+        //         newMonitor.user_id = user_id;
+        //         newMonitor.isRun = true;
+        //         newMonitor.save().then(() => res.json("success"))
+        //             .catch(err => res.status(500).json(err))
+        //     }
+        // })
     } catch (error) {
         res.status(500).json(error)
     }
