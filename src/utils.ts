@@ -96,6 +96,8 @@ export const searchAndReply = async (user_id: string, access_token: string, acce
           if (reply) {
             const newTweet = new Tweet();
             newTweet.reply_user_id = user_id;
+            newTweet.text = tweet.text;
+            newTweet.reply_text = content;
             newTweet.reply_id = tweet.id;
             await newTweet.save();
           }
@@ -143,7 +145,7 @@ export const answerWithOpenAI = async (model: string, content: string): Promise<
       model: model,
     });
   
-    console.log(completion.choices[0]);
+    console.log(content, ": ", completion.choices[0].message.content);
     return completion.choices[0]!.message?.content;
   } catch (error) {
     console.log(error);
