@@ -46,8 +46,8 @@ export const getTweets = async (username: string, keyword: string, time: number)
       return response.data;
     }
     else return null;
-  } catch (error) {
-    console.error("Error fetching tweets:", error);
+  } catch (error: any) {
+    console.error("Error fetching tweets:", error.response.data);
     return null;
   }
 };
@@ -76,14 +76,15 @@ export const replyToTweet = async (tweetId: string, access_token: string, access
       return response.data;
     }
     else return null
-  } catch (error) {
-    console.log(error);
+  } catch (error: any) {
+    console.log(error.response.data);
     return null;
   }
 }
 
 export const searchAndReply = async (user_id: string, access_token: string, access_token_secret: string, selected_users: string[], keyword: string, time: number) => {
   try {
+    console.log(1)
     selected_users.forEach((async (user) => {
       const tweets = await getTweets(user, keyword, time);
       if (tweets && tweets.meta.result_count > 0) {
@@ -104,8 +105,8 @@ export const searchAndReply = async (user_id: string, access_token: string, acce
         });
       }
     }))
-  } catch (error) {
-    console.log(error);
+  } catch (error: any) {
+    console.log(error.response.data);
   }
 }
 
@@ -139,16 +140,29 @@ export const answerWithOpenAI = async (model: string, content: string): Promise<
   //   console.error(error);
   //   return null;
   // }
+  const prompt = `
+    You will receive twitter posts that you must reply to.
+    Reply by adding value to the post, in a cold yet motivational style. Do not use emojis or hashtags.
+    If you find something controversial, you must take a stance. The best thing to do is to just agree with the post, and not start arguments.
+    You can reply as human as possible, sometimes forgetting capital letters and punctuation to make it seem like a human mistake.
+
+    Example:
+    Tweet: "Being scared of everything is a symptom of being addicted to comfort."
+    Reply: "correct. you must do hard things to change, and subsequently not be addicted to comfort."
+
+    Now, respond to the following:
+    Tweet: "${content}"
+  `;
   try {
     const completion = await openai.chat.completions.create({
-      messages: [{ role: "user", content: content + "\nRespond in less than 250 characters." }],
+      messages: [{ role: "user", content: prompt + "\nRespond in less than 250 characters." }],
       model: model,
     });
   
     console.log(content, ": ", completion.choices[0].message.content);
     return completion.choices[0]!.message?.content;
-  } catch (error) {
-    console.log(error);
+  } catch (error: any) {
+    console.log(error.response.data);
     return null;
   }
 }
