@@ -148,12 +148,12 @@ router.get("/add-users", async (req: Request, res: Response) => {
 
 router.post("/start", async (req: Request, res: Response) => {
     try {
-        const { user_id, access_token, access_token_secret, selected_users, keyword, time } = req.body;
+        const { user_id, access_token, access_token_secret, selected_users, keyword, adjustment, time } = req.body;
         const beTime = new Date();
         const feTime = new Date(time);
         const differenceTime = beTime.getTime() - feTime.getTime();
         monitorTweet = new CronJob(`*/${rate} * * * *`, async () => {
-            await searchAndReply(user_id, access_token, access_token_secret, selected_users, keyword, differenceTime)
+            await searchAndReply(user_id, access_token, access_token_secret, selected_users, keyword, adjustment, differenceTime)
         });
         monitorTweet.start();
         res.json("Server is started!")

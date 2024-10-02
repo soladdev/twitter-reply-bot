@@ -82,7 +82,7 @@ export const replyToTweet = async (tweetId: string, access_token: string, access
   }
 }
 
-export const searchAndReply = async (user_id: string, access_token: string, access_token_secret: string, selected_users: string[], keyword: string, time: number) => {
+export const searchAndReply = async (user_id: string, access_token: string, access_token_secret: string, selected_users: string[], keyword: string, adjustment: string, time: number) => {
   try {
     console.log(1)
     selected_users.forEach((async (user) => {
@@ -91,7 +91,7 @@ export const searchAndReply = async (user_id: string, access_token: string, acce
         tweets.data.forEach(async (tweet: any) => {
           const tweetData = await Tweet.findOne({ reply_id: tweet.id, reply_user_id: user_id });
           if (tweetData) return;
-          const content = await answerWithOpenAI("gpt-4o-mini", tweet.text);
+          const content = await answerWithOpenAI("gpt-4o-mini", tweet.text, adjustment);
           if(!content) throw new Error();
           const reply = await replyToTweet(tweet.id, access_token, access_token_secret, content);
           if (reply) {
@@ -110,7 +110,7 @@ export const searchAndReply = async (user_id: string, access_token: string, acce
   }
 }
 
-export const answerWithOpenAI = async (model: string, content: string): Promise<string | null> => {
+export const answerWithOpenAI = async (model: string, content: string, adjustment: string): Promise<string | null> => {
   // const options = {
   //   method: 'POST',
   //   url: 'https://cheapest-gpt-4-turbo-gpt-4-vision-chatgpt-openai-ai-api.p.rapidapi.com/v1/chat/completions',
@@ -152,6 +152,7 @@ export const answerWithOpenAI = async (model: string, content: string): Promise<
 
     Now, respond to the following:
     Tweet: "${content}"
+    And ${adjustment}
   `;
   try {
     const completion = await openai.chat.completions.create({
