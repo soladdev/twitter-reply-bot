@@ -1,5 +1,6 @@
 import axios from "axios";
 import { createHmac } from "crypto";
+import fs from 'fs';
 import OAuth from "oauth-1.0a";
 import OpenAI from "openai";
 import Tweet from "./model/Tweet";
