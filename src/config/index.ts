@@ -19,7 +19,10 @@ export const connectDb = async () => {
   const connect = async () => {
     try {
       if (MONGO_URL) {
-        const connection = await mongoose.connect(MONGO_URL);
+        const connection = await mongoose.connect(MONGO_URL, {
+          serverSelectionTimeoutMS: 30000,  // Increase the server selection timeout (default is 30000ms)
+          socketTimeoutMS: 45000
+        });
         console.log(`MONGODB CONNECTED : ${connection.connection.host}`);
       } else {
         console.log('No Mongo URL');
