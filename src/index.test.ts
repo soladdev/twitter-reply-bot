@@ -1,12 +1,8 @@
 import supertest from "supertest";
-import { server } from "./index";
+import { app } from "./app";
 
 describe("Server", function () {
-  const request = supertest.agent(server);
-
-  afterAll((done) => {
-    server.close(done);
-  });
+  const request = supertest(app);
 
   it("should get /", async () => {
     const res = await request.get("/");
